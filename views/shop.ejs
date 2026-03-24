@@ -1,0 +1,136 @@
+<%- include('partials/header') %>
+
+<div class="hero" style="padding: 50px 20px;">
+    <h1>Dyqani</h1>
+    <p>
+        <% if (selectedGender === 'men') { %> 👕 Koleksioni për meshkuj
+        <% } else if (selectedGender === 'women') { %> 👗 Koleksioni për femra
+        <% } else { %> Të gjitha produktet
+        <% } %>
+    </p>
+    <div style="margin-top: 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+        <a href="/shop?gender=men" class="btn" style="margin: 0;">👨 Meshkuj</a>
+        <a href="/shop?gender=women" class="btn" style="margin: 0;">👩 Femra</a>
+        <a href="/shop?gender=all" class="btn" style="margin: 0;">🌍 Të gjitha</a>
+    </div>
+</div>
+
+<div class="categories" style="margin-top: 20px;">
+    <div class="category-grid">
+        <div class="category-card" data-category="all">
+            <h3>Të gjitha</h3>
+        </div>
+        <% if (categories && categories.length) { %>
+            <% categories.forEach(function(cat) { %>
+                <div class="category-card" data-category="<%= cat %>">
+                    <h3><%= cat %></h3>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <p style="text-align: center; color: #aaa; grid-column: span 2;">Nuk ka kategori për këtë gjini</p>
+        <% } %>
+    </div>
+    <div style="text-align: right; margin-top: 15px;">
+        <button id="openFilterBtn" class="btn">🔍 Filtro</button>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 50px auto; padding: 0 20px;">
+    <% if (products && products.length) { %>
+        <% products.forEach(function(product) { %>
+            <div class="product-card">
+                <img src="<%= product.main_image || '/uploads/default.jpg' %>" alt="<%= product.name %>" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name"><%= product.name %></h3>
+                    <p class="product-price"><%= product.price %> €</p>
+                    <a href="/product/<%= product.id %>" class="btn-buy" style="text-align: center; text-decoration: none;">Shiko detajet</a>
+                </div>
+            </div>
+        <% }); %>
+    <% } else { %>
+        <p style="text-align: center; color: white; grid-column: 1/-1;">Nuk ka produkte që përputhen me filtrat e zgjedhur.</p>
+    <% } %>
+</div>
+
+<!-- Modal për filtrim -->
+<div id="filterModal" class="modal">
+    <div class="modal-content" style="max-width: 500px;">
+        <h2 style="margin-bottom: 20px;">Filtro produktet</h2>
+
+        <div class="form-group">
+            <label>Çmimi:</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="modal_price_min" placeholder="Min" value="<%= priceMin %>" style="width: 100px;">
+                <span>–</span>
+                <input type="number" id="modal_price_max" placeholder="Max" value="<%= priceMax %>" style="width: 100px;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Madhësia:</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px;">
+                <% const commonSizes = ['S','M','L','XL','28','30','32','34','36','38','40','42']; %>
+                <% commonSizes.forEach(function(sz) { %>
+                    <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                        <input type="checkbox" name="modal_size" value="<%= sz %>" <%= selectedSizes && selectedSizes.includes(sz) ? 'checked' : '' %> style="width: auto;">
+                        <%= sz %>
+                    </label>
+                <% }); %>
+            </div>
+        </div>
+
+        <button id="applyModalFiltersBtn" class="btn-login" style="width: 100%;">Apliko filtrat</button>
+        <button id="clearModalFiltersBtn" class="btn" style="width: 100%; margin-top: 10px; background: #6c757d;">Pastro filtrat</button>
+        <button id="closeModalBtn" class="btn" style="width: 100%; margin-top: 10px; background: #6c757d;">Anulo</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var urlParams = new URLSearchParams(window.location.search);
+    var gender = urlParams.get('gender') || 'all';
+    var category = urlParams.get('category') || 'all';
+
+    var categoryCards = document.querySelectorAll('.category-card[data-category]');
+    for (var i = 0; i < categoryCards.length; i++) {
+        categoryCards[i].addEventListener('click', function() {
+            var cat = this.getAttribute('data-category');
+            if (cat) {
+                window.location.href = '/shop?gender=' + encodeURIComponent(gender) + '&category=' + encodeURIComponent(cat);
+            }
+        });
+    }
+
+    var openFilterBtn = document.getElementById('openFilterBtn');
+    var filterModal = document.getElementById('filterModal');
+    var closeModalBtn = document.getElementById('closeModalBtn');
+
+    openFilterBtn.onclick = function() { filterModal.style.display = 'flex'; };
+    closeModalBtn.onclick = function() { filterModal.style.display = 'none'; };
+    window.onclick = function(event) {
+        if (event.target === filterModal) filterModal.style.display = 'none';
+    };
+
+    var applyBtn = document.getElementById('applyModalFiltersBtn');
+    applyBtn.onclick = function() {
+        var priceMin = document.getElementById('modal_price_min').value;
+        var priceMax = document.getElementById('modal_price_max').value;
+        var sizes = Array.from(document.querySelectorAll('input[name="modal_size"]:checked')).map(cb => cb.value);
+
+        var newUrl = '/shop?gender=' + encodeURIComponent(gender) + '&category=' + encodeURIComponent(category);
+        if (priceMin) newUrl += '&price_min=' + encodeURIComponent(priceMin);
+        if (priceMax) newUrl += '&price_max=' + encodeURIComponent(priceMax);
+        sizes.forEach(function(s) { newUrl += '&sizes=' + encodeURIComponent(s); });
+        window.location.href = newUrl;
+    };
+
+    var clearBtn = document.getElementById('clearModalFiltersBtn');
+    clearBtn.onclick = function() {
+        document.getElementById('modal_price_min').value = '';
+        document.getElementById('modal_price_max').value = '';
+        document.querySelectorAll('input[name="modal_size"]').forEach(function(cb) { cb.checked = false; });
+    };
+});
+</script>
+
+<%- include('partials/footer') %>

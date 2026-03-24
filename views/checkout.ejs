@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<div class="admin-panel" style="max-width: 600px;">
+    <div class="admin-header">
+        <h1>Konfirmo porosinë</h1>
+        <a href="/cart" class="btn">← Kthehu te shporta</a>
+    </div>
+
+    <% if (error) { %>
+        <div class="error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/cart/checkout">
+        <div class="form-group">
+            <label>Emri i plotë:</label>
+            <input type="text" name="name" required>
+        </div>
+        <div class="form-group">
+            <label>Numri i telefonit:</label>
+            <input type="tel" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label>Adresa e dorëzimit:</label>
+            <textarea name="address" rows="3" required></textarea>
+        </div>
+
+        <h3>Përmbledhje e porosisë</h3>
+        <table style="width:100%; margin:20px 0;">
+            <thead>
+                <tr><th>Produkti</th><th>Madhësia</th><th>Sasia</th><th>Çmimi</th><th>Totali</th></tr>
+            </thead>
+            <tbody>
+                <% var total = 0; %>
+                <% cart.items.forEach(function(item) { %>
+                    <% var subtotal = item.price * item.quantity; total += subtotal; %>
+                    <tr>
+                        <td><%= item.name %></td>
+                        <td><%= item.size %></td>
+                        <td><%= item.quantity %></td>
+                        <td><%= item.price %> €</td>
+                        <td><%= subtotal %> €</td>
+                    </tr>
+                <% }); %>
+            </tbody>
+            <tfoot>
+                <tr><td colspan="4" style="text-align:right;"><strong>Totali:</strong></td><td><strong><%= total %> €</strong></td></tr>
+            </tfoot>
+        </table>
+
+        <button type="submit" class="btn-login">Konfirmo dhe paguaj (Cash on Delivery)</button>
+    </form>
+</div>
+
+<%- include('partials/footer') %>

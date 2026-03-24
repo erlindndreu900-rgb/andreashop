@@ -1,0 +1,99 @@
+<%- include('../partials/header') %>
+
+<div class="admin-panel">
+    <div class="admin-header">
+        <h1>Menaxho Porositë</h1>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/admin/dashboard" class="btn">← Kthehu në dashboard</a>
+        </div>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th style="padding: 10px;">ID</th>
+                    <th style="padding: 10px;">Klient</th>
+                    <th style="padding: 10px;">Telefon</th>
+                    <th style="padding: 10px;">Adresa</th>
+                    <th style="padding: 10px;">Totali</th>
+                    <th style="padding: 10px;">Statusi</th>
+                    <th style="padding: 10px;">Data</th>
+                    <th style="padding: 10px;">Veprime</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (orders && orders.length) { %>
+                    <% orders.forEach(function(order) { %>
+                        <tr>
+                            <td style="padding: 10px;">#<%= order.id %></td>
+                            <td style="padding: 10px;"><%= order.customer_name %></td>
+                            <td style="padding: 10px;"><%= order.customer_phone %></td>
+                            <td style="padding: 10px;"><%= order.customer_address %></td>
+                            <td style="padding: 10px;"><%= order.total %> €</td>
+                            <td style="padding: 10px;">
+                                <form method="POST" action="/admin/orders/update/<%= order.id %>" style="display: inline;">
+                                    <select name="status" onchange="this.form.submit()">
+                                        <option value="pending" <%= order.status === 'pending' ? 'selected' : '' %>>Në pritje</option>
+                                        <option value="confirmed" <%= order.status === 'confirmed' ? 'selected' : '' %>>Konfirmuar</option>
+                                        <option value="shipped" <%= order.status === 'shipped' ? 'selected' : '' %>>Dërguar</option>
+                                        <option value="delivered" <%= order.status === 'delivered' ? 'selected' : '' %>>Dorëzuar</option>
+                                        <option value="cancelled" <%= order.status === 'cancelled' ? 'selected' : '' %>>Anuluar</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td style="padding: 10px;"><%= new Date(order.created_at).toLocaleDateString() %></td>
+                            <td style="padding: 10px;">
+                                <button class="view-order-btn" data-order="<%= encodeURIComponent(JSON.stringify(order)) %>" style="padding: 5px 10px;">Shiko</button>
+                                <form method="POST" action="/admin/orders/delete/<%= order.id %>" style="display: inline; margin-left: 5px;" onsubmit="return confirm('A jeni i sigurt që doni ta fshini këtë porosi?')">
+                                    <button type="submit" class="btn" style="padding: 5px 10px; background: #dc3545;">Fshi</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="8" style="text-align: center;">Nuk ka porosi ende.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var buttons = document.querySelectorAll('.view-order-btn');
+    for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function() {
+            var encoded = this.getAttribute('data-order');
+            if (encoded) {
+                try {
+                    var decoded = decodeURIComponent(encoded);
+                    var order = JSON.parse(decoded);
+                    var items = JSON.parse(order.items);
+                    var details = '📦 POROSIA #' + order.id + '\n\n';
+                    details += '👤 Klient: ' + order.customer_name + '\n';
+                    details += '📞 Telefon: ' + order.customer_phone + '\n';
+                    details += '🏠 Adresa: ' + order.customer_address + '\n\n';
+                    details += '🛍️ Produktet:\n';
+                    for (var j = 0; j < items.length; j++) {
+                        var item = items[j];
+                        details += '   • ' + item.name + ' (x' + item.quantity + ')';
+                        if (item.size) details += ' - Madhësia: ' + item.size;
+                        details += ' - ' + (item.price * item.quantity) + ' €\n';
+                    }
+                    details += '\n💰 Totali: ' + order.total + ' €\n';
+                    details += '📅 Data: ' + new Date(order.created_at).toLocaleString();
+                    alert(details);
+                } catch(e) {
+                    console.error('Gabim në shfaqjen e porosisë:', e);
+                    alert('Nuk mund të shfaqen detajet e porosisë.\nGabim: ' + e.message);
+                }
+            } else {
+                alert('Të dhënat e porosisë nuk u gjetën.');
+            }
+        });
+    }
+});
+</script>
+
+<%- include('../partials/footer') %>

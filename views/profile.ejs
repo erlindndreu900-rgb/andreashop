@@ -1,0 +1,97 @@
+<%- include('partials/header') %>
+
+<div class="admin-panel" style="max-width: 900px;">
+    <div class="admin-header">
+        <h1>Profili im</h1>
+        <a href="/" class="btn">← Kthehu në dyqan</a>
+    </div>
+    
+    <div class="form-group">
+        <label>Emri:</label>
+        <p><strong><%= user.name %></strong></p>
+    </div>
+    <div class="form-group">
+        <label>Email:</label>
+        <p><strong><%= user.username %></strong></p>
+    </div>
+
+    <h2>Historiku i porosive</h2>
+    <% if (orders && orders.length) { %>
+        <table style="width: 100%; margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Produktet</th>
+                    <th>Totali</th>
+                    <th>Statusi</th>
+                    <th>Data</th>
+                    <th>Detajet</th>
+                 </tr>
+            </thead>
+            <tbody>
+                <% orders.forEach(function(order) { %>
+                    <tr>
+                        <td>#<%= order.id %></td>
+                        <td>
+                            <% 
+                                var items = JSON.parse(order.items);
+                                items.forEach(function(item) { %>
+                                    <%= item.name %> x<%= item.quantity %> (<%= item.size %>)<br>
+                            <% }); %>
+                        </td>
+                        <td><%= order.total %> €</td>
+                        <td>
+                            <% if (order.status === 'pending') { %>
+                                <span style="color: orange;">Në pritje</span>
+                            <% } else if (order.status === 'confirmed') { %>
+                                <span style="color: blue;">Konfirmuar</span>
+                            <% } else if (order.status === 'shipped') { %>
+                                <span style="color: purple;">Dërguar</span>
+                            <% } else if (order.status === 'delivered') { %>
+                                <span style="color: green;">Dorëzuar</span>
+                            <% } else { %>
+                                <span style="color: red;">Anuluar</span>
+                            <% } %>
+                        </td>
+                        <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+                        <td>
+                            <button class="view-order-btn" data-order='<%= JSON.stringify(order).replace(/'/g, "&#39;").replace(/"/g, '&quot;') %>' class="btn" style="padding: 5px 10px;">Shiko</button>
+                        </td>
+                     </tr>
+                <% }); %>
+            </tbody>
+         </table>
+    <% } else { %>
+        <p>Nuk ke asnjë porosi ende. <a href="/shop">Shko të blesh</a></p>
+    <% } %>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var buttons = document.querySelectorAll('.view-order-btn');
+    for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function() {
+            var orderData = this.getAttribute('data-order');
+            if (orderData) {
+                try {
+                    var order = JSON.parse(orderData);
+                    var items = JSON.parse(order.items);
+                    var details = 'Produktet:\n';
+                    for (var j = 0; j < items.length; j++) {
+                        details += '- ' + items[j].name + ' x' + items[j].quantity + ' (' + items[j].size + '): ' + items[j].price + ' €\n';
+                    }
+                    details += '\nTotali: ' + order.total + ' €';
+                    details += '\nAdresa: ' + order.customer_address;
+                    details += '\nTelefoni: ' + order.customer_phone;
+                    alert(details);
+                } catch(e) {
+                    console.error('Gabim në shfaqjen e porosisë:', e);
+                    alert('Nuk mund të shfaqen detajet e porosisë.');
+                }
+            }
+        });
+    }
+});
+</script>
+
+<%- include('partials/footer') %>

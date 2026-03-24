@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1>AndreaBossi</h1>
+    <p>Stili që të përshtatet</p>
+    <a href="/shop?gender=all" class="btn">Shiko Produktet →</a>
+</div>
+
+<div class="categories">
+    <h2 class="section-title">Zgjidhni sipas gjinisë</h2>
+    <div class="category-grid">
+        <div class="category-card" data-gender="men">
+            <h3>👨 Meshkuj</h3>
+        </div>
+        <div class="category-card" data-gender="women">
+            <h3>👩 Femra</h3>
+        </div>
+    </div>
+</div>
+
+<div class="products-grid">
+    <h2 class="section-title">Produktet më të reja</h2>
+    <div>
+        <% if (products && products.length) { %>
+            <% products.forEach(function(product) { %>
+                <div class="product-card">
+                    <img src="<%= product.main_image || '/uploads/default.jpg' %>" alt="<%= product.name %>" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-name"><%= product.name %></h3>
+                        <p class="product-price"><%= product.price %> €</p>
+                        <a href="/product/<%= product.id %>" class="btn-buy" style="text-align: center; text-decoration: none;">Shiko detajet</a>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <p style="text-align: center; color: white;">Nuk ka produkte të disponueshme.</p>
+        <% } %>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var genderCards = document.querySelectorAll('.category-card[data-gender]');
+    for (var i = 0; i < genderCards.length; i++) {
+        genderCards[i].addEventListener('click', function() {
+            var gender = this.getAttribute('data-gender');
+            if (gender) {
+                window.location.href = '/shop?gender=' + encodeURIComponent(gender);
+            }
+        });
+    }
+});
+</script>
+
+<%- include('partials/footer') %>

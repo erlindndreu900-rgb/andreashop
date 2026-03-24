@@ -1,0 +1,96 @@
+<%- include('partials/header') %>
+
+<div class="admin-panel" style="max-width: 900px;">
+    <div class="admin-header">
+        <h1>Shporta ime</h1>
+        <a href="/shop" class="btn">← Vazhdo të blesh</a>
+    </div>
+
+    <% if (cart && cart.items && cart.items.length) { %>
+        <table style="width: 100%; margin-top: 20px;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th style="padding: 10px;">Produkti</th>
+                    <th style="padding: 10px;">Madhësia</th>
+                    <th style="padding: 10px;">Sasia</th>
+                    <th style="padding: 10px;">Çmimi</th>
+                    <th style="padding: 10px;">Totali</th>
+                    <th style="padding: 10px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <% var total = 0; %>
+                <% cart.items.forEach(function(item, index) { %>
+                    <% var subtotal = item.price * item.quantity; total += subtotal; %>
+                    <tr>
+                        <td style="padding: 10px;"><%= item.name %></td>
+                        <td style="padding: 10px;"><%= item.size %></td>
+                        <td style="padding: 10px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <button class="qty-btn" data-index="<%= index %>" data-change="-1" style="padding: 4px 8px; background: #334155; border: none; border-radius: 6px; cursor: pointer;">-</button>
+                                <span id="qty-<%= index %>"><%= item.quantity %></span>
+                                <button class="qty-btn" data-index="<%= index %>" data-change="1" style="padding: 4px 8px; background: #334155; border: none; border-radius: 6px; cursor: pointer;">+</button>
+                            </div>
+                        </td>
+                        <td style="padding: 10px;"><%= item.price %> €</td>
+                        <td style="padding: 10px;"><%= subtotal %> €</td>
+                        <td style="padding: 10px;">
+                            <form method="POST" action="/cart/remove/<%= index %>" style="display:inline;">
+                                <button type="submit" class="btn" style="background:#dc3545; padding:5px 10px;">Fshi</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="text-align:right;"><strong>Totali:</strong></td>
+                    <td><strong><%= total %> €</strong></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="margin-top: 30px; text-align: right;">
+            <a href="/cart/checkout" class="btn-login" style="display: inline-block;">Porosit tani</a>
+        </div>
+    <% } else { %>
+        <p>Shporta juaj është bosh. <a href="/shop">Shko të blesh</a></p>
+    <% } %>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var btns = document.querySelectorAll('.qty-btn');
+    btns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var index = this.getAttribute('data-index');
+            var change = parseInt(this.getAttribute('data-change'));
+            var quantitySpan = document.getElementById('qty-' + index);
+            var currentQty = parseInt(quantitySpan.innerText);
+            var newQty = currentQty + change;
+            if (newQty < 1) newQty = 1;
+            if (newQty !== currentQty) {
+                // Dërgo kërkesën për përditësimin e sasisë
+                fetch('/cart/update/' + index, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quantity: newQty })
+                })
+                .then(function(response) {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        window.location.reload();
+                    }
+                })
+                .catch(function() {
+                    alert('Gabim gjatë përditësimit të sasisë.');
+                });
+            }
+        });
+    });
+});
+</script>
+
+<%- include('partials/footer') %>

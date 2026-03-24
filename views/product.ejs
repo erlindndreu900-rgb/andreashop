@@ -1,0 +1,165 @@
+<%- include('partials/header') %>
+
+<div class="admin-panel" style="max-width: 1000px;">
+    <div class="admin-header">
+        <h1><%= product.name %></h1>
+        <a href="/shop?gender=<%= product.gender || 'all' %>" class="btn">← Kthehu te dyqani</a>
+    </div>
+
+    <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+        <!-- Galeria e fotove -->
+        <div style="flex: 1; min-width: 280px;">
+            <% if (product.images && product.images.length) { %>
+                <div style="margin-bottom: 15px;">
+                    <img id="mainImage" src="<%= product.images[0].image_path %>" alt="<%= product.name %>" style="width: 100%; max-width: 100%; border-radius: 24px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);">
+                </div>
+                <% if (product.images.length > 1) { %>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                        <% product.images.forEach(function(img) { %>
+                            <img src="<%= img.image_path %>" 
+                                 onclick="document.getElementById('mainImage').src='<%= img.image_path %>'"
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s;"
+                                 onmouseover="this.style.borderColor='#c084fc'"
+                                 onmouseout="this.style.borderColor='transparent'">
+                        <% }); %>
+                    </div>
+                <% } %>
+            <% } else { %>
+                <img src="/uploads/default.jpg" alt="<%= product.name %>" style="width: 100%; max-width: 100%; border-radius: 24px;">
+            <% } %>
+        </div>
+
+        <div style="flex: 1;">
+            <h2><%= product.name %></h2>
+            <p style="font-size: 1.8rem; color: #c084fc;"><%= product.price %> €</p>
+            <p><%= product.description %></p>
+
+            <!-- NUMËRUESI I SHIKUESVE -->
+            <p style="margin: 10px 0; color: #a0a0a0; font-size: 0.9rem;">
+                <span style="font-size: 1.2rem;">👁️</span> <strong><%= viewers %></strong> persona po e shikojnë këtë produkt tani
+            </p>
+
+            <!-- BUTONAT E SHPËRNDARJES (SHARE) -->
+            <div style="margin: 20px 0; padding: 15px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <p style="margin-bottom: 10px; font-weight: 500;">Shpërndaje këtë produkt:</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <!-- WhatsApp -->
+                    <a href="https://wa.me/?text=<%= encodeURIComponent('Shiko këtë produkt: ' + product.name + ' - ' + product.price + ' € në AndreaBossi: ' + 'http://localhost:' + PORT + '/product/' + product.id) %>" 
+                       target="_blank" 
+                       style="display: inline-flex; align-items: center; gap: 6px; background: #25D366; color: white; padding: 6px 12px; border-radius: 40px; text-decoration: none; font-size: 0.8rem;">
+                        📱 WhatsApp
+                    </a>
+                    <!-- Instagram -->
+                    <a href="https://www.instagram.com/andreabossi_official" 
+                       target="_blank" 
+                       style="display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: white; padding: 6px 12px; border-radius: 40px; text-decoration: none; font-size: 0.8rem;">
+                        📸 Instagram
+                    </a>
+                    <!-- Facebook -->
+                    <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent('http://localhost:' + PORT + '/product/' + product.id) %>" 
+                       target="_blank" 
+                       style="display: inline-flex; align-items: center; gap: 6px; background: #1877F2; color: white; padding: 6px 12px; border-radius: 40px; text-decoration: none; font-size: 0.8rem;">
+                        👍 Facebook
+                    </a>
+                    <!-- Twitter/X -->
+                    <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent('Shiko këtë produkt: ' + product.name + ' - ' + product.price + ' € në AndreaBossi') %>&url=<%= encodeURIComponent('http://localhost:' + PORT + '/product/' + product.id) %>" 
+                       target="_blank" 
+                       style="display: inline-flex; align-items: center; gap: 6px; background: #000000; color: white; padding: 6px 12px; border-radius: 40px; text-decoration: none; font-size: 0.8rem;">
+                        🐦 Twitter
+                    </a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Madhësia:</label>
+                <select id="sizeSelect">
+                    <% sizes.forEach(function(size) { %>
+                        <option value="<%= size %>"><%= size %></option>
+                    <% }); %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Sasia:</label>
+                <input type="number" id="quantitySelect" value="1" min="1" max="10" style="width: 80px;">
+            </div>
+
+            <button class="btn-buy" id="addToCartBtn">Shto në shportë</button>
+        </div>
+    </div>
+</div>
+
+<div id="productData"
+     data-id="<%= product.id %>"
+     data-name="<%= product.name %>"
+     data-price="<%= product.price %>">
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+(function() {
+    var productEl = document.getElementById('productData');
+    var addBtn = document.getElementById('addToCartBtn');
+    var sizeSelect = document.getElementById('sizeSelect');
+    var quantityInput = document.getElementById('quantitySelect');
+
+    if (!productEl || !addBtn) return;
+
+    var productId = productEl.dataset.id;
+    var productName = productEl.dataset.name;
+    var productPrice = parseFloat(productEl.dataset.price);
+
+    addBtn.removeEventListener('click', handleAddToCart);
+    addBtn.addEventListener('click', handleAddToCart);
+
+    function handleAddToCart(event) {
+        if (event) event.preventDefault();
+        addBtn.disabled = true;
+
+        var quantity = parseInt(quantityInput.value) || 1;
+        var size = sizeSelect.value;
+
+        var item = {
+            id: productId,
+            name: productName,
+            price: productPrice,
+            quantity: quantity,
+            size: size
+        };
+
+        fetch('/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                if (window.showToast) {
+                    window.showToast('✅ Produkti u shtua në shportë!', 'success');
+                } else {
+                    alert('Produkti u shtua në shportë!');
+                }
+            } else {
+                if (window.showToast) {
+                    window.showToast('❌ Gabim gjatë shtimit në shportë.', 'error');
+                } else {
+                    alert('Gabim gjatë shtimit në shportë.');
+                }
+            }
+        })
+        .catch(function() {
+            if (window.showToast) {
+                window.showToast('❌ Gabim në komunikim me serverin.', 'error');
+            } else {
+                alert('Gabim në komunikim me serverin.');
+            }
+        })
+        .finally(function() {
+            setTimeout(function() { addBtn.disabled = false; }, 1000);
+        });
+    }
+})();
+</script>
+
+<%- include('partials/footer') %>

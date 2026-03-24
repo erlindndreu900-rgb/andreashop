@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+
+<div class="admin-panel">
+    <div class="admin-header">
+        <h1>Menaxho Produktet</h1>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/admin/products/add" class="btn">+ Shto Produkt</a>
+            <a href="/admin/dashboard" class="btn">← Kthehu në dashboard</a>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th style="padding: 10px;">ID</th>
+                    <th style="padding: 10px;">Foto</th>
+                    <th style="padding: 10px;">Emri</th>
+                    <th style="padding: 10px;">Çmimi</th>
+                    <th style="padding: 10px;">Kategoria</th>
+                    <th style="padding: 10px;">Madhësitë</th>
+                    <th style="padding: 10px;">Gjinia</th>
+                    <th style="padding: 10px;">Veprime</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (products && products.length) { %>
+                    <% products.forEach(function(product) { %>
+                        <tr>
+                            <td style="padding: 10px;"><%= product.id %></td>
+                            <td style="padding: 10px;">
+                                <img src="<%= product.main_image || '/uploads/default.jpg' %>" style="width: 50px; height: 50px; object-fit: cover;">
+                            </td>
+                            <td style="padding: 10px;"><%= product.name %></td>
+                            <td style="padding: 10px;"><%= product.price %> €</td>
+                            <td style="padding: 10px;"><%= product.category %></td>
+                            <td style="padding: 10px;"><%= product.sizes || 'S,M,L,XL' %></td>
+                            <td style="padding: 10px;"><%= product.gender === 'men' ? 'Meshkuj' : (product.gender === 'women' ? 'Femra' : 'Unisex') %></td>
+                            <td style="padding: 10px;">
+                                <a href="/admin/products/edit/<%= product.id %>" class="btn" style="padding: 5px 10px;">Edit</a>
+                                <form method="POST" action="/admin/products/delete/<%= product.id %>" style="display: inline;" onsubmit="return confirm('A jeni i sigurt që doni ta fshini këtë produkt?')">
+                                    <button type="submit" class="btn" style="padding: 5px 10px; background: #dc3545;">Fshi</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="8" style="text-align: center;">Nuk ka produkte të shtuara.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

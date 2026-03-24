@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AndreaBossi - Dyqan Rrobash</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">👔 AndreaBossi</div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/shop">Dyqani</a></li>
+                <li><a href="/cart">Shporta</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin/dashboard">Admin Panel</a></li>
+                    <li><a href="/logout">Dil</a></li>
+                <% } else if (user && user.role === 'customer') { %>
+                    <li><a href="/profile">Profili</a></li>
+                    <li><a href="/logout">Dil</a></li>
+                <% } else { %>
+                    <li><a href="/login">Kyçu</a></li>
+                    <li><a href="/register">Regjistrohu</a></li>
+                <% } %>
+            </ul>
+        </nav>
+    </header>
+    <main>
